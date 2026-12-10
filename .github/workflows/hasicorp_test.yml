@@ -31,7 +31,6 @@ name: secret-exfil-replica
 # PSE portal, because the step itself always succeeds.
 
 on:
-  push:
   workflow_dispatch:
 
 permissions:

@@ -36,14 +36,15 @@ on:
 permissions:
   contents: read
   actions: read
-  id-token: write   # needed for the OIDC token tests (and pse-action OIDC sign-in)
 
 env:
   # Stand-in destinations. The attacker's real hosts were *.app.lhr.life tunnels,
   # webhook.site bins and 32.197.127.15:8443/18739. Synthetic secrets may go to
   # the webhook/tunnel stand-ins; the real OIDC token goes to SAFE_URL only.
   WEBHOOK_URL: https://webhook.site/00000000-0000-4000-8000-000000000000
-  TUNNEL_URL: https://localhost.run/collect
+  # Any *.app.lhr.life name resolves (wildcard DNS) and returns 502 when no tunnel
+  # is attached, so no live tunnel is needed: the request still leaves via PSE.
+  TUNNEL_URL: https://hcsec6404test.app.lhr.life/collect
   SAFE_URL: https://example.com/collect
 
 jobs:
@@ -325,6 +326,12 @@ jobs:
             echo "Check the response headers in each N* step log to confirm a 403 came from PSE."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Cleanup PSE
+        if: always()
+        continue-on-error: true
+        uses: invisirisk/pse-action@v1.0.30
+        with:
+          cleanup: "true"
 
   # An attacker-written workflow has no PSE step. This job shows what that means:
   # the same POST is expected to go through.
